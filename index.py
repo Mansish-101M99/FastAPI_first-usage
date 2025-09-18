@@ -3,6 +3,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles 
 
 from routes.notes import note  
+# uvicorn index:app --reload     >--> To initiate the app 
 
 app = FastAPI(
     title="Noter Application",
