@@ -27,12 +27,15 @@ def get_database_connection() -> Optional[MongoClient]:
     except ConnectionFailure as e:
         logger.error(f"Failed to connect to MongoDB: {e}")
         return None
+    
     except ServerSelectionTimeoutError as e:
         logger.error(f"Server selection timeout: {e}")
         return None
+    
     except Exception as e:
         logger.error(f"An unexpected error occurred: {e}")
         return None
+
 
 # Create the connection
 concn = get_database_connection()
