@@ -1,5 +1,5 @@
 
-from fastapi import APIRouter, Request, HTTPException, status, Response
+from fastapi import APIRouter, Request, HTTPException, status, path, Response
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from typing import List, Dict, Any
@@ -109,6 +109,42 @@ async def create_note(request: Request):
             "newDocs": [],
             "error": f"An unexpected error occurred: {str(e)}",
             "form_data": form_data 
+        }, status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+
+@note.post("/update/{id}")
+async def update_notes(id: str, request: Request):
+    """Updating an existing note"""
+    form = await request.form() 
+    form_data = dict(form) 
+
+    try:
+        note_in = Note(title=form_data.get("title", "").strip(),
+                       desc=form_data.get("desc", "").strip(),
+                       important=form_data.get("important", "off") == "on",
+                       created_at=form_data.get("created_at", "").strip())
+        
+        update_data = note_in.model_dump() 
+        update_data["updated_at"] = datetime.now(timezone.utc) 
+        result = await db.notes.update_one(
+            {"_id": ObjectId("id")}, {"$set": update_data} )
+
+        if result.matched_count == 0:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Note not found") 
+        
+        return RedirectResponse(url="/?updated=true", status_code=status.HTTP_303_SEE_OTHER) 
+    
+    except HTTPException as he:
+        notes = await fetch_all_notes() 
+        return templates.TemplateResponse("index.html", {
+            "request": request, "newDocs": notes, "error": he.detail, "form_data": form_data
+        }, status_code=he.status_code) 
+    
+    except Exception as e:
+        notes = await fetch_all_notes() 
+        return templates.TemplateResponse("index.html", {
+            "request": request, "newDocs": notes, "error": f"Unexpected error: {str(e)}", "form_data": form_data 
         }, status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
