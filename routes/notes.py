@@ -4,12 +4,12 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from typing import List, Dict, Any
 from bson import ObjectId
-from datetime import datetime
+from datetime import datetime, timezone 
 from motor.motor_asyncio import AsyncIOMotorClient
 
 from models.note_model import Note
 from configs.db import MONGO_URI  # Import the URI directly
-from schemas.notes import note_entity, Note_log_info
+from schemas.notes import note_entity, Note_log_info 
 
 # Create async MongoDB client
 mongo_client = AsyncIOMotorClient(MONGO_URI)
@@ -18,48 +18,42 @@ db = mongo_client.Notes  # Connect to the Notes database
 note = APIRouter()
 templates = Jinja2Templates(directory="templates")
 
-async def fetch_all_notes() -> List[Dict[str, Any]]:
+
+async def fetch_all_notes(sort: str = "date") -> List[Dict[str, Any]]:
     """Helper function to fetch and transform all notes"""
     try:
-        notes = []
-        cursor = db.notes.find({}).sort('created_at', -1)  # Sort by creation date, newest first
-        async for note in cursor:
-            notes.append({
-                "id": str(note["_id"]),
-                "title": note["title"],
-                "desc": note["desc"],
-                "important": note.get("important", False)
-            })
-        return notes
+        if sort == "az":
+            cursor = db.notes.find({}).sort("title", 1)
+        else:
+            cursor = db.notes.find({}).sort("created_at", -1)    # Sort by creation date, newest first 
+        
+        notes = [n async for n in cursor]
+        return note_entity(notes)
+    
     except Exception as e:
         print(f"Error fetching notes: {str(e)}")  # Debug print
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Error fetching notes: {str(e)}"
-        )
+            detail=f"Error fetching notes: {str(e)}")
+
 
 
 @note.get("/", response_class=HTMLResponse)
-async def read_root(request: Request):
+async def read_root(request: Request, sort: str = "date"):
     """Display the home page with all notes"""
     try:
         notes = await fetch_all_notes()
-        return templates.TemplateResponse("index.html", {
-            "request": request,
-            "newDocs": notes
-        })
+        return templates.TemplateResponse("index.html", {"request": request, "newDocs": notes, "sort": sort}) 
+    
     except HTTPException as he:
         return templates.TemplateResponse("index.html", {
-            "request": request,
-            "newDocs": [],
-            "error": he.detail
-        }, status_code=he.status_code)
+            "request": request, "newDocs": [], "error": he.detail}, 
+            status_code=he.status_code)
+    
     except Exception as e:
         return templates.TemplateResponse("index.html", {
-            "request": request,
-            "newDocs": [],
-            "error": f"An unexpected error occurred: {str(e)}"
-        }, status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            "request": request, "newDocs": [], "error": f"An unexpected error occurred: {str(e)}"},
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
 
@@ -82,54 +76,39 @@ async def create_note(request: Request):
             "title": form_data["title"].strip(),
             "desc": form_data["desc"].strip(),
             "important": form_data.get("important", "off") == "on",
-            "created_at": datetime.utcnow()
+            "created_at": datetime.now(timezone.utc) 
         }
 
         try:
             # Insert the new note
             result = await db.notes.insert_one(note_data)
             if not result.inserted_id:
-                raise HTTPException(
-                    status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                    detail="Failed to create note"
-                )
-            
+                raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to create note")
             # Redirect to home page with success message
             response = RedirectResponse(url="/?success=true", status_code=status.HTTP_303_SEE_OTHER)
             return response
             
         except Exception as e:
             print(f"Error creating note: {str(e)}")  # Debug print
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=f"Error creating note: {str(e)}"
-            )
+            raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Error creating note: {str(e)}") 
             
     except HTTPException as he:
         # Re-render the form with the error
         notes = await fetch_all_notes()
-        return templates.TemplateResponse(
-            "index.html",
-            {
+        return templates.TemplateResponse("index.html", {
                 "request": request,
                 "newDocs": notes,
                 "error": he.detail,
                 "form_data": form_data  # Return the form data so user doesn't lose their input
-            },
-            status_code=he.status_code
-        )
-    except HTTPException as he:
-        notes = await fetch_all_notes()
-        return templates.TemplateResponse("index.html", {
-            "request": request,
-            "newDocs": notes,
-            "error": he.detail
-        }, status_code=he.status_code)
+            }, status_code=he.status_code) 
+    
     except Exception as e:
         return templates.TemplateResponse("index.html", {
             "request": request,
+            # "newDocs": notes,
             "newDocs": [],
-            "error": f"An unexpected error occurred: {str(e)}"
+            "error": f"An unexpected error occurred: {str(e)}",
+            "form_data": form_data 
         }, status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
