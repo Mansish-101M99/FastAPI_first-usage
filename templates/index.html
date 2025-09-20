@@ -130,11 +130,26 @@
                                 {% if item.important %}
                                     <span class="badge bg-danger">Important</span>
                                 {% endif %}
-                                
+
                                 <p class="text-muted small">
                                     Created: {{ item.created_at }}
                                     {% if item.updated_at %}<br>Updated: {{ item.updated_at }}{% endif %}
                                 </p>
+
+                                <div class="mt-3 d-flex justify-content-between">
+                                    <form action="/notes/{{ item.id }}" method="post">
+                                        <input type="hidden" name="_method" value="PUT">
+                                        <input type="hidden" name="title" value="{{ item.title }}">
+                                        <input type="hidden" name="desc" value="{{ item.desc }}">
+                                        <input type="hidden" name="important" value="{{ 'on' if item.important else 'off' }}">
+                                        <button type="submit"  class="btn btn-sm btn-warning">Update</button>
+                                    </form>
+
+                                    <form action="/notes/{{ item.id }}" method="post">
+                                        <input type="hidden" name="_method" value="DELETE">
+                                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                    </form>
+                                </div>
                             </div>
                         </div>
                     </div>
