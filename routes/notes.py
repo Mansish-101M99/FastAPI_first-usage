@@ -1,15 +1,18 @@
 
-from fastapi import APIRouter, Request, HTTPException, status, path, Response
+from fastapi import APIRouter, Request, HTTPException, status, Response
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from typing import List, Dict, Any
 from bson import ObjectId
-from datetime import datetime, timezone 
+from datetime import datetime, timedelta, timezone 
 from motor.motor_asyncio import AsyncIOMotorClient
 
 from models.note_model import Note
 from configs.db import MONGO_URI  # Import the URI directly
 from schemas.notes import note_entity, Note_log_info 
+
+
+IST = timezone(timedelta(hours=5, minutes=30)) 
 
 # Create async MongoDB client
 mongo_client = AsyncIOMotorClient(MONGO_URI)
@@ -78,7 +81,8 @@ async def create_note(request: Request):
             "title": form_data["title"].strip(),
             "desc": form_data["desc"].strip(),
             "important": form_data.get("important", "off") == "on",
-            "created_at": datetime.now(timezone.utc) 
+            "created_at": datetime.now(IST)  
+            # "created_at": datetime.now(timezone.utc) 
         }
 
         try:
@@ -129,9 +133,10 @@ async def update_notes(id: str, request: Request):
                        created_at=form_data.get("created_at", "").strip())
         
         update_data = note_in.model_dump() 
-        update_data["updated_at"] = datetime.now(timezone.utc) 
+        # update_data["updated_at"] = datetime.now(timezone.utc) 
+        update_data["updated_at"] = datetime.now(IST)  
         result = await db.notes.update_one(
-            {"_id": ObjectId("id")}, {"$set": update_data} )
+            {"_id": ObjectId(id)}, {"$set": update_data} )
 
         if result.matched_count == 0:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Note not found") 
