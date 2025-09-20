@@ -38,11 +38,13 @@
                                 Link
                             </a>
                             <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" href="#">Share Notes</a></li>
+                                <li><a class="dropdown-item" href="/share?format=text">Share Notes (TEXT)</a></li>
+                                <li><a class="dropdown-item" href="/share?format=json">Share Notes (JSON)</a></li>
                                 <li>
                                     <hr class="dropdown-divider">
                                 </li>
-                                <li><a class="dropdown-item" href="#">Download Notes</a></li>
+                                <li><a class="dropdown-item" href="/download?format=text">Download Notes (TEXT)</a></li>
+                                <li><a class="dropdown-item" href="/download?format=json">Download Notes (JSON)</a></li>
                             </ul>
                         </li>
                         <li class="nav-item dropdown">
@@ -68,6 +70,14 @@
 
     <div class="note_cont mt-4">
         <h1 class="mb-4">Create your notes on NOTER</h1>
+
+        {% if request.query_params.get("success") %}
+            <div class="alert alert-success">Note created successfully!</div>
+        {% elif request.query_params.get("updated") %}
+            <div class="alert alert-info">Note updated successfully!</div>
+        {% elif request.query_params.get("deleted") %}
+            <div class="alert alert-danger">Note deleted successfully!</div>
+        {% endif %}
         
         {% if message is defined and message %}
         <div class="alert alert-success alert-dismissible fade show" role="alert">
