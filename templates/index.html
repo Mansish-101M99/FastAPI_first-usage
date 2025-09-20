@@ -126,9 +126,15 @@
                             <div class="card-body">
                                 <h5 class="card-title">{{ item.title }}</h5>
                                 <p class="card-text">{{ item.desc }}</p>
+
                                 {% if item.important %}
                                     <span class="badge bg-danger">Important</span>
                                 {% endif %}
+                                
+                                <p class="text-muted small">
+                                    Created: {{ item.created_at }}
+                                    {% if item.updated_at %}<br>Updated: {{ item.updated_at }}{% endif %}
+                                </p>
                             </div>
                         </div>
                     </div>
