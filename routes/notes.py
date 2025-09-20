@@ -38,6 +38,7 @@ async def fetch_all_notes(sort: str = "date") -> List[Dict[str, Any]]:
 
 
 
+
 @note.get("/", response_class=HTMLResponse)
 async def read_root(request: Request, sort: str = "date"):
     """Display the home page with all notes"""
@@ -54,6 +55,7 @@ async def read_root(request: Request, sort: str = "date"):
         return templates.TemplateResponse("index.html", {
             "request": request, "newDocs": [], "error": f"An unexpected error occurred: {str(e)}"},
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
 
 
 
@@ -113,6 +115,7 @@ async def create_note(request: Request):
 
 
 
+
 @note.post("/update/{id}")
 async def update_notes(id: str, request: Request):
     """Updating an existing note"""
@@ -146,6 +149,22 @@ async def update_notes(id: str, request: Request):
         return templates.TemplateResponse("index.html", {
             "request": request, "newDocs": notes, "error": f"Unexpected error: {str(e)}", "form_data": form_data 
         }, status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+
+
+@note.get("/delete/{id}")
+async def delete_note(id: str):
+    try:
+        result = await db.notes.delete_one({"_id": ObjectId(id)}) 
+        if result.deleted_count == 0:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Note not found")
+        return RedirectResponse(url="/?deleted=true", status_code=status.HTTP_303_SEE_OTHER)
+    
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, 
+                            detail=f"Error deleting note : {str(e)}") 
+
 
 
 
