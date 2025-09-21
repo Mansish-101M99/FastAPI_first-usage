@@ -182,14 +182,24 @@ async def download_note(note_id: str, format: str = "json"):
     if not note_data:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Note not found") 
     
+    if not note_data:
+        raise HTTPException(status_code=404, detail="Note not found")
+
     if format == "text":
-        content = f"Title : {note_data.get('title', '')}\nDesc : {note_data.get('desc', '')}\nCreated at : {note_data.get('created_at', '')}" 
-        filename, media = f"note_{note_id}.txt", "text/plain" 
-        data = content.encode("utf-8") 
+        content = (
+            f"Title : {note_data.get('title', '')}\n"
+            f"Description : {note_data.get('desc', '')}\n"
+            f"Important : {note_data.get('important', False)}\n"
+            f"Created at : {note_data.get('created_at', '')}\n"
+            f"Updated at : {note_data.get('updated_at', '')}"
+        )
+        filename, media = f"note_{note_id}.txt", "text/plain"
+        data = content.encode("utf-8")
     else:
-        content = json.dumps(note_entity(note_data), default=str, indent=2) 
-        filename, media = f"note_{note_id}.json", "application/json"  
-        data = content.encode("utf-8") 
+        # Get the first item since note_entity returns a list
+        content = json.dumps(note_entity(note_data)[0], default=str, indent=2)
+        filename, media = f"note_{note_id}.json", "application/json"
+        data = content.encode("utf-8")
     
     return StreamingResponse(io.BytesIO(data), media_type=media, headers={"content-disposition": f"attachment; filename={filename}"})
 
@@ -205,10 +215,19 @@ async def share_all(request: Request):
 
 @note.get("/share/{note_id}", response_class=HTMLResponse)
 async def share_note(note_id: str, request: Request):
-    note_data = await db.notes.find_one({"_id": ObjectId(note_id)}) 
-    if not note_data:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Note not found") 
-    return templates.TemplateResponse("share_note.html", {"request": request, "note": note_entity(note_data)}) 
+    try:
+        note_data = await db.notes.find_one({"_id": ObjectId(note_id)}) 
+        if not note_data:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Note not found") 
+        
+        return templates.TemplateResponse(
+            "share_note.html", 
+            {"request": request, "note": note_entity([note_data])})
+    
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error sharing note: {str(e)}")
 
 
 
