@@ -196,6 +196,21 @@ async def download_note(note_id: str, format: str = "json"):
 
 
 
+@note.get("/share/all", response_class=HTMLResponse)
+async def share_all(request: Request):
+    notes = [n async for n in db.notes.find().sort("created_at", -1)] 
+    return templates.TemplateResponse("share_all.html", {"request": request, "notes": note_entity(notes)})  
+
+
+
+@note.get("/share/{note_id}", response_class=HTMLResponse)
+async def share_note(note_id: str, request: Request):
+    note_data = await db.notes.find_one({"_id": ObjectId(note_id)}) 
+    if not note_data:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Note not found") 
+    return templates.TemplateResponse("share_note.html", {"request": request, "note": note_entity(note_data)}) 
+
+
 
 
 @note.get("/hello")
