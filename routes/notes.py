@@ -1,11 +1,14 @@
 
 from fastapi import APIRouter, Request, HTTPException, status, Response
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, StreamingResponse 
 from fastapi.templating import Jinja2Templates
+
 from typing import List, Dict, Any
-from bson import ObjectId
+from bson import ObjectId 
+
 from datetime import datetime, timedelta, timezone 
 from motor.motor_asyncio import AsyncIOMotorClient
+import io, json 
 
 from models.note_model import Note
 from configs.db import MONGO_URI  # Import the URI directly
@@ -46,7 +49,7 @@ async def fetch_all_notes(sort: str = "date") -> List[Dict[str, Any]]:
 async def read_root(request: Request, sort: str = "date"):
     """Display the home page with all notes"""
     try:
-        notes = await fetch_all_notes()
+        notes = await fetch_all_notes(sort) 
         return templates.TemplateResponse("index.html", {"request": request, "newDocs": notes, "sort": sort}) 
     
     except HTTPException as he:
@@ -111,8 +114,8 @@ async def create_note(request: Request):
     except Exception as e:
         return templates.TemplateResponse("index.html", {
             "request": request,
-            # "newDocs": notes,
-            "newDocs": [],
+            "newDocs": notes,
+            # "newDocs": [],
             "error": f"An unexpected error occurred: {str(e)}",
             "form_data": form_data 
         }, status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
@@ -169,6 +172,28 @@ async def delete_note(id: str):
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, 
                             detail=f"Error deleting note : {str(e)}") 
+
+
+
+
+@note.get("/download/{note_id}")
+async def download_note(note_id: str, format: str = "json"):
+    note_data = await db.notes.find_one({"_id": ObjectId(note_id)}) 
+    if not note_data:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Note not found") 
+    
+    if format == "text":
+        content = f"Title : {note_data.get('title', '')}\nDesc : {note_data.get('desc', '')}\nCreated at : {note_data.get('created_at', '')}" 
+        filename, media = f"note_{note_id}.txt", "text/plain" 
+        data = content.encode("utf-8") 
+    else:
+        content = json.dumps(note_entity(note_data), default=str, indent=2) 
+        filename, media = f"note_{note_id}.json", "application/json"  
+        data = content.encode("utf-8") 
+    
+    return StreamingResponse(io.BytesIO(data), media_type=media, headers={"content-disposition": f"attachment; filename={filename}"})
+
+
 
 
 
