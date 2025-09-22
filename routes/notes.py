@@ -48,7 +48,7 @@ async def fetch_all_notes(sort: str = "date") -> List[Dict[str, Any]]:
 @note.get("/", response_class=HTMLResponse)
 async def read_root(request: Request, sort: str = "date"):
     """Display the home page with all notes"""
-    try:
+    try: 
         notes = await fetch_all_notes(sort) 
         return templates.TemplateResponse("index.html", {"request": request, "newDocs": notes, "sort": sort}) 
     
@@ -61,6 +61,24 @@ async def read_root(request: Request, sort: str = "date"):
         return templates.TemplateResponse("index.html", {
             "request": request, "newDocs": [], "error": f"An unexpected error occurred: {str(e)}"},
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+
+
+@note.get("/important", response_class=HTMLResponse)
+async def important_notes(request: Request, sort: str = "date"):
+    try:
+        if sort == "az":
+            cursor = db.notes.find({"important": True}).sort("title", 1) 
+        else:
+            cursor = db.notes.find({"important": True}).sort("created_at", -1) 
+
+        notes = [n async for n in cursor]
+        return templates.TemplateResponse("index.html", {"request": request, "newDocs": note_entity(notes), "sort": sort})
+    
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, 
+                            detail=f"Error fetching important notes: {str(e)}") 
 
 
 
