@@ -45,6 +45,18 @@ async def fetch_all_notes(sort: str = "date") -> List[Dict[str, Any]]:
 
 
 
+@note.get("/search_suggestions")
+async def search_suggestions(query: str = ""):
+    if not query.strip():
+        return []
+    # cursor = db.notes.find({"title": {"$regex": f"^{query}", "$options": "i"}}).limit(5) 
+    cursor = db.notes.find({"title": {"$regex": f"^{query}", "$options": "i"}}) 
+    result = [n["title"] async for n in cursor] 
+    return result 
+
+
+
+
 @note.get("/", response_class=HTMLResponse)
 async def read_root(request: Request, sort: str = "date"):
     """Display the home page with all notes"""
@@ -61,6 +73,37 @@ async def read_root(request: Request, sort: str = "date"):
         return templates.TemplateResponse("index.html", {
             "request": request, "newDocs": [], "error": f"An unexpected error occurred: {str(e)}"},
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+@note.get("/search", response_class=HTMLResponse)
+async def search_notes(request: Request, query: str = ""):
+    """Search notes by title and description"""
+    try:
+        if not query.strip():
+            return RedirectResponse(url="/")
+            
+        # Search in both title and description using case-insensitive regex
+        cursor = db.notes.find({
+            "$or": [
+                {"title": {"$regex": query, "$options": "i"}},
+                {"desc": {"$regex": query, "$options": "i"}}
+            ]
+        }).sort("created_at", -1)
+        
+        notes = [n async for n in cursor]
+        return templates.TemplateResponse("index.html", {
+            "request": request,
+            "newDocs": note_entity(notes),
+            "search_query": query,
+            "result_count": len(notes)
+        })
+    except Exception as e:
+        return templates.TemplateResponse("index.html", {
+            "request": request,
+            "newDocs": [],
+            "error": f"Error searching notes: {str(e)}",
+            "search_query": query
+        }, status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
 
