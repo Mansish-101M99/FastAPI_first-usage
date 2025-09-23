@@ -1,4 +1,158 @@
 
-.body {
+/* General Styles */
+body {
     background-color: whitesmoke;
+    padding-bottom: 2rem;
+}
+
+/* Search Styles */
+.search-container {
+    max-width: 300px;
+    position: relative;
+}
+
+.search-input {
+    width: 100%;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.search-suggestions {
+    max-height: 200px;
+    overflow-y: auto;
+    width: 300px;
+    z-index: 1000;
+}
+
+.search-suggestions .list-group-item {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.search-suggestions .list-group-item:hover {
+    background-color: #f8f9fa;
+}
+
+/* Search Results Styles */
+.search-results {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin: 1rem 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.9rem;
+}
+
+.search-results .result-count {
+    color: #495057;
+}
+
+.search-results .clear-search {
+    color: #0d6efd;
+    text-decoration: none;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.search-results .clear-search:hover {
+    background-color: #e9ecef;
+    color: #0a58ca;
+}
+
+.search-highlight {
+    background-color: #fff3cd;
+    padding: 0.1em 0.2em;
+    border-radius: 2px;
+}
+
+
+/* Note Card Styles */
+.note-card {
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    height: 100%;
+    transition: transform 0.2s;
+}
+
+.note-card:hover {
+    transform: translateY(-2px);
+}
+
+.note-card .card-footer {
+    background: transparent;
+    border-top: 1px solid rgba(0,0,0,0.1);
+}
+
+
+/* Metadata Styles */
+.metadata {
+    font-size: 0.85em;
+    color: #666;
+}
+
+
+/* Action Buttons */
+.action-buttons {
+    margin-top: 1.5rem;
+}
+
+
+/* Note Container */
+.note_cont {
+    padding: 2rem;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+
+/* Modal Styles */
+.modal-content {
+    border-radius: 8px;
+}
+
+
+/* Responsive Styles */
+@media (max-width: 768px) {
+    .search-container {
+        max-width: 200px;
+    }
+    .search-suggestions {
+        width: 200px;
+    }
+    .note_cont {
+        padding: 1rem;
+    }
+}
+
+
+/* Button Spacing */
+.card .btn + .btn {
+    margin-left: 0.5rem;
+}
+
+
+/* Alert Styles */
+.alert {
+    margin-bottom: 1.5rem;
+    border-radius: 8px;
+}
+
+
+/* Form Styles */
+.form-control:focus {
+    box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.25);
+}
+
+
+/* Badge Styles */
+.badge {
+    padding: 0.5em 1em;
 }
