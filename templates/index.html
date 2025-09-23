@@ -9,14 +9,13 @@
     <title>NOTER - Note taking App</title>
     <meta name="description" content="">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" href="">
+    <link rel="stylesheet" href="{{ url_for('static', path='style1.css') }}">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
 </head>
 
 <body>
-
     <div class="navbar_cont">
         <nav class="navbar navbar-expand-lg bg-body-tertiary">
             <div class="container-fluid">
@@ -62,25 +61,35 @@
                     </ul>
 
                     <form action="/search" class="d-flex position-relative" role="search" method="get">
-                        <div class="flex-grow-1 position-relative">
-                            <input id="searchBox" class="form-control me-2" type="search" name="query" 
+                        <div class="search-container flex-grow-1 position-relative me-2">
+                            <input id="searchBox" class="form-control search-input" type="search" name="query" 
                                 placeholder="Search notes..." aria-label="Search" autocomplete="off"
                                 {% if search_query %}value="{{ search_query }}"{% endif %}/> 
-                            <ul class="list-group position-absolute w-100 mt-1" id="suggestions" 
-                                style="z-index: 1000; display: none;"></ul>
+                            <ul class="list-group position-absolute w-100 mt-1 search-suggestions" id="suggestions"></ul>
                         </div>
-                        <button class="btn btn-outline-success" type="submit">Search</button>
+                        <button class="btn btn-outline-success" type="submit">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-search" viewBox="0 0 16 16">
+                                <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/>
+                            </svg>
+                        </button>
                     </form>
                     {% if search_query %}
-                    <div class="mt-2">
-                        <small class="text-muted">
+                    <div class="search-results">
+                        <div class="result-count">
                             {% if result_count %}
-                                Found {{ result_count }} result{% if result_count != 1 %}s{% endif %} for "{{ search_query }}"
+                                Found <strong>{{ result_count }}</strong> result{% if result_count != 1 %}s{% endif %} for 
+                                "<span class="search-highlight">{{ search_query }}</span>"
                             {% else %}
-                                No results found for "{{ search_query }}"
+                                No results found for "<span class="search-highlight">{{ search_query }}</span>"
                             {% endif %}
-                            <a href="/" class="ms-2">Clear search</a>
-                        </small>
+                        </div>
+                        <a href="/" class="clear-search" title="Clear search results">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-x-circle" viewBox="0 0 16 16">
+                                <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                                <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/>
+                            </svg>
+                            Clear search
+                        </a>
                     </div>
                     {% endif %}
                 </div>
