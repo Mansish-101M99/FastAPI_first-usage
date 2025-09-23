@@ -2,6 +2,12 @@
 # virtual environment 
 virtenv
 
+# Python
 __pycache__/
 # *.py[cod]
 *$py.class
+
+# Environment variables
+.env
+.env.*
+!.env.example

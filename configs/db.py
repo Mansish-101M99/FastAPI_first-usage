@@ -8,7 +8,18 @@ from typing import Optional
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-MONGO_URI = "mongodb+srv://mansishmahakul13329_db_user:3BVQWc0wQ110ym30@cluster-1.bqazw3s.mongodb.net/"
+from dotenv import load_dotenv
+import os
+
+# Load environment variables from .env file
+load_dotenv()
+
+# Get MongoDB URI from environment variable
+MONGO_URI = os.getenv("MONGODB_URI")
+if not MONGO_URI:
+    logger.critical("MONGODB_URI not found in environment variables")
+    raise ValueError("MONGODB_URI environment variable is required")
+
 
 def get_database_connection() -> Optional[MongoClient]:
     """
